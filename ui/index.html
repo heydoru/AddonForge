@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AddonForge</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <img src="icon.svg" alt="" class="mark">
+    <span class="name">AddonForge</span>
+
+  </div>
+  <button class="game-settings" data-navigate="settings" title="View or change your WoW installation folder">WoW: Forever <span>Installation settings</span></button>
+</header>
+  <nav class="tabs" aria-label="Main navigation">
+    <button class="tab active" data-tab="installed" aria-current="page">My addons</button>
+    <button class="tab" data-tab="browse">Find addons</button>
+    <button class="tab" data-tab="start">Starter packs</button>
+    <button class="tab" data-tab="settings">Settings</button>
+  </nav>
+
+<div id="selfupdate" class="banner hidden">
+  <span id="selfupdate-text"></span>
+  <span class="grow"></span>
+  <button id="selfupdate-go" class="btn primary small">Update now</button>
+  <button id="selfupdate-skip" class="btn small">Skip this one</button>
+</div>
+<div id="livehint" class="banner hidden">
+  <span id="livehint-text"></span>
+  <span class="grow"></span>
+  <button id="livehint-go" class="btn primary small">Switch to it</button>
+  <button id="livehint-skip" class="btn small">Not now</button>
+</div>
+
+<main>
+  <section id="tab-installed" class="panel active">
+    <div class="toolbar installed-toolbar">
+      <input id="installed-filter" type="search" placeholder="Search addons" aria-label="Search installed addons">
+      <select id="installed-view" aria-label="Filter addons"><option value="all">All addons</option><option value="updates">Updates</option><option value="attention">Needs attention</option><option id="view-patch" value="patch" hidden>Not updated for this patch</option></select>
+      <span class="grow"></span>
+      <button id="btn-zip" class="btn" title="Choose a ZIP or drop one onto this window">Install downloaded ZIP</button>
+      <button id="btn-rescan" class="btn" title="Read the AddOns folder again">Rescan</button>
+      <button id="btn-check" class="btn">Check for updates</button>
+      <button id="btn-update-all" class="btn primary" disabled>Update all</button>
+    </div>
+    <div class="strip">
+      <span class="metric" title="Installed addons"><span data-glyph="addon-stack"></span><b id="stat-total">0</b> <span class="sr-only" id="stat-total-word">addons</span></span>
+      <span class="metric" title="Updates available"><span data-glyph="update"></span><b id="stat-updates">0</b> <span class="sr-only"><span id="stat-updates-word">updates</span> available</span></span>
+      <span class="metric hidden" id="stat-curse-wrap" title="Updates on CurseForge"><span data-glyph="update-elsewhere"></span><b id="stat-curse">0</b> on CurseForge</span>
+      <span class="metric attention-count" title="Needs attention"><span data-glyph="attention"></span><b id="stat-attention">0</b> <span class="sr-only">need attention</span></span>
+      <span id="summary" class="sr-only" role="status"></span>
+      <span class="grow"></span><label class="chk"><input type="checkbox" id="show-ignored"> Show ignored</label>
+      <span id="last-checked">Not checked yet</span>
+    </div>
+    <div id="patch-note" class="tool-note hidden"></div>
+    <div id="svfix-note" class="tool-note hidden">ForeverSVFix is set up on this install. After installing or updating an addon, run Apply / Refresh in ForeverSVFix before you launch WoW, or that addon's settings won't load.</div>
+    <div class="addon-table">
+      <div class="thead cols-installed">
+        <button type="button" class="installed-sort-head" data-sort="name" aria-label="Addon. Sort A to Z." title="Sort A to Z">Addon</button>
+        <button type="button" class="installed-sort-head" data-sort="source" aria-label="Source. Sort A to Z." title="Sort A to Z">Source</button>
+        <button type="button" class="installed-sort-head active" data-sort="status" data-direction="asc" aria-label="Status, highest priority first. Sort lowest priority first." title="Sort lowest priority first">Status</button>
+        <span></span>
+      </div>
+      <div id="installed-list" class="list"></div>
+    </div>
+  </section>
+
+  <section id="tab-browse" class="panel">
+    <div class="toolbar">
+      <input id="browse-filter" type="search" placeholder="Search addons" aria-label="Search addons" spellcheck="false">
+      <label class="lbl" for="browse-cat">Type</label>
+      <select id="browse-cat" aria-label="Addon type"><option value="">All types</option></select>
+      <label class="lbl" for="browse-sort">Sort</label>
+      <select id="browse-sort" aria-label="Sort catalogue">
+        <option value="name">Name (A–Z)</option>
+        <option value="name-desc">Name (Z–A)</option>
+        <option value="category">Category (A–Z)</option>
+        <option value="category-desc">Category (Z–A)</option>
+        <option value="downloads">Most downloaded</option>
+        <option value="downloads-asc">Least downloaded</option>
+        <option value="updated">Recently updated</option>
+        <option value="updated-asc">Oldest updated</option>
+        <option value="source">Source (A–Z)</option>
+        <option value="source-desc">Source (Z–A)</option>
+      </select>
+      <span id="browse-summary" class="count"></span>
+      <span class="grow"></span>
+      <button id="btn-catalog-refresh" class="btn">Refresh catalogue</button>
+    </div>
+    <div id="gh-offer" class="offer hidden">
+      <span>Install <b id="gh-offer-repo"></b> from GitHub. Any repo that publishes releases works, listed here or not.</span>
+      <button id="btn-gh-install" class="btn">Install</button>
+    </div>
+    <div class="thead cols-browse">
+      <button type="button" class="sort-head" data-sort="name">Addon</button>
+      <button type="button" class="sort-head" data-sort="category">Category</button>
+      <button type="button" class="sort-head" data-sort="downloads">Downloads</button>
+      <button type="button" class="sort-head" data-sort="source">Source</button><span></span>
+    </div>
+    <div id="browse-list" class="list"></div>
+    <div id="curse-results" class="hidden">
+      <div id="curse-list" class="list"></div>
+      <div id="curse-foot" class="more">
+        <span id="curse-status" class="hint inline"></span>
+        <button id="btn-curse-more" class="btn hidden">Show 50 more</button>
+      </div>
+    </div>
+    <p class="hint">The catalogue is a public list on GitHub. Add an addon with a pull request and it downloads straight from the author's own releases.</p>
+  </section>
+
+  <section id="tab-start" class="panel">
+    <details class="guide" id="guide">
+      <summary>New to addons? Start here</summary>
+      <div class="guide-body">
+        <p><b>What an addon is.</b> A small folder of text files (Lua and XML) that WoW loads when you log in. Addons can change how the interface looks and add helpers like boss timers or a better bag window. They cannot play the game for you, and on Forever a lot of combat information is deliberately hidden from them.</p>
+        <p><b>Where they live.</b> Inside your WoW folder, under <code>Interface\AddOns</code>. Each addon is one or more folders in there. That is the only place AddonForge writes to. Your settings for each addon are kept separately in the <code>WTF</code> folder, which AddonForge never touches, so removing or updating an addon does not lose its settings.</p>
+        <p><b>Turning them on.</b> Install from here, then start WoW. On the character-select screen there is an <b>AddOns</b> button in the corner: tick the ones you want and untick any you don't. Already in game? Type <code>/reload</code> in chat after installing to load them.</p>
+        <p><b>"Forever" builds.</b> Forever uses a newer interface than Classic Era, so addons need a version made for it. AddonForge tells you which ones have one. An addon marked "not for Forever" may still load but can error or show nothing.</p>
+        <p><b>Updates.</b> Open AddonForge now and then, or leave it to check when it starts. Authors publish a new version, you press Update, done. Pin an addon if you want to hold it at a version you like.</p>
+        <p><b>Beta note.</b> The Forever beta has a bug where addon settings sometimes don't load on the next login. That is the game, not the addon. Some people use an addon called SVShim as a workaround until Blizzard fixes it; it is linked from the catalogue, and AddonForge will tell you when it is time to remove it.</p>
+      </div>
+    </details>
+    <div class="section-title">Starter packs <span class="hint inline">Hand-picked sets. Install a whole pack, or click an addon to read about it.</span></div>
+    <div id="bundle-list" class="bundles"></div>
+  </section>
+
+  <section id="tab-settings" class="panel prefs">
+    <div class="pref">
+      <div class="pref-label">WoW install</div>
+      <div class="pref-body">
+        <div class="row">
+          <input id="install-path" type="text" aria-label="WoW installation folder" placeholder="C:\Program Files (x86)\World of Warcraft\_forever_">
+          <button id="btn-pick" class="btn">Browse…</button>
+          <button id="btn-detect" class="btn">Detect</button>
+          <button id="btn-save-path" class="btn primary">Save</button>
+        </div>
+        <div id="detected" class="detected"></div>
+        <p class="hint">The product folder AddonForge manages: <code>_forever_</code> inside your World of Warcraft folder. Only WoW: Forever for now. <button id="btn-open-folder" class="link">Open the AddOns folder</button></p>
+      </div>
+    </div>
+
+    <div class="pref">
+      <div class="pref-label">Updates</div>
+      <div class="pref-body">
+        <label class="chk big"><input type="checkbox" id="pref-autoupdate"> Update everything when AddonForge opens</label>
+        <p class="hint">Installs whatever has an update as soon as the launch check finishes. Pinned and ignored addons are left alone.</p>
+        <label class="chk big"><input type="checkbox" id="pref-prerelease"> Include pre-releases and beta builds</label>
+        <p class="hint">For authors who only ship their Forever build as a GitHub pre-release. Uses the GitHub API for the check, limited to 60 requests an hour without a token.</p>
+        <button id="btn-selfcheck" class="link">Check for an AddonForge update now</button>
+      </div>
+    </div>
+
+    <div class="pref">
+      <div class="pref-label">Addon list</div>
+      <div class="pref-body">
+        <div class="row">
+          <button id="btn-export" class="btn">Export…</button>
+          <button id="btn-import" class="btn">Import…</button>
+          <button id="btn-share-copy" class="btn">Copy share link</button>
+        </div>
+        <div class="row">
+          <input id="share-input" type="text" placeholder="Paste a share link or code" aria-label="Paste a share link or code" spellcheck="false" autocomplete="off">
+          <button id="btn-share-open" class="btn">Show what's in it</button>
+        </div>
+        <p class="hint">Export saves your list as a file. A share link is the same list as one line of text, for pasting into Discord or sending to a friend: it opens a page listing the addons, even for people without AddonForge. The list is inside the link and never stored anywhere. Names and sources only, no settings or personal details. Opening a file or a link shows what's in it first; nothing installs until you say so.</p>
+        <div id="import-plan" class="hidden"></div>
+      </div>
+    </div>
+
+    <div class="pref">
+      <div class="pref-label">Backups</div>
+      <div class="pref-body">
+        <div class="row">
+          <button id="btn-backup-wtf" class="btn">Back up the WTF folder</button>
+          <button id="btn-open-backups" class="link">Open the backups folder</button>
+        </div>
+        <label class="chk big"><input type="checkbox" id="pref-autobackup"> Back up the WTF folder before updating addons</label>
+        <p class="hint">One backup per round of updates, named <code>WTF-…-auto-…zip</code>. The newest five are kept; backups you make with the button are never deleted.</p>
+        <p class="hint">Zips your game's <code>WTF</code> folder (addon settings, saved variables, key bindings) into <code>Documents\AddonForge backups</code>. AddonForge only reads it. To restore, close WoW and unzip over the WTF folder yourself.</p>
+      </div>
+    </div>
+
+    <div class="pref">
+      <div class="pref-label">Report a problem</div>
+      <div class="pref-body">
+        <div class="row">
+          <button id="btn-report-gh" class="btn primary">Report on GitHub</button>
+          <button id="btn-report-mail" class="btn">Email</button>
+          <button id="btn-copy-diag" class="btn">Copy diagnostics</button>
+          <button id="btn-open-log" class="link">Open the log file</button>
+        </div>
+        <p class="hint">Builds a report with your version, install folder, addon list and the last few log lines. Your Windows username and home folder are replaced with placeholders. Pressing Report on GitHub opens a GitHub issue form with the report filled in; that sends the report text to GitHub when the page opens, and nothing is posted until you submit the form. Email opens your mail app the same way.</p>
+        <pre id="diag" class="diag hidden"></pre>
+      </div>
+    </div>
+
+    <div class="pref">
+      <div class="pref-label">Discord</div>
+      <div class="pref-body">
+        <div class="row">
+          <button class="btn" data-url="https://discord.gg/2qyV5kxT9h">Join the Pocket Forge Discord</button>
+        </div>
+        <p class="hint">Ask for help, say what you'd like changed, or just talk addons. Bugs are best sent with Report a problem above so the diagnostics come with them, but a message there works too.</p>
+      </div>
+    </div>
+
+    <div class="pref">
+      <div class="pref-label">About</div>
+      <div class="pref-body about">
+        <p>AddonForge <span id="version"></span> by Pocket Forge Studios.</p>
+        <p class="hint">No accounts, no ads, no analytics. Talks only to the addon sites: GitHub, CurseForge, WoWInterface and TukUI. At launch it reads the catalogue, download totals and its own update manifest from GitHub, then checks your installed addons for updates. CurseForge search, installs, update checks and changelogs use an API key that ships inside AddonForge; it is only ever sent to api.curseforge.com.</p>
+        <p class="hint">Pictures: addon icons come from the addon's own files or its GitHub author picture. The details window shows the first picture from a GitHub README through GitHub's own image proxy, and a picture hosted anywhere other than GitHub, CurseForge, WoWInterface or Wago is skipped.</p>
+        <p class="hint">Kept on this PC: your settings and the list of what AddonForge installed (for CurseForge addons, just the project id and version name), small icons, a day's copy of READMEs and pictures you opened, and a local log that is never uploaded. CurseForge search results and changelogs are held in memory only and are gone when you close the app. WTF backups go to Documents\AddonForge backups.</p>
+        <p class="hint">Catalogue: <span id="catalog-info">…</span><br>Settings file: <code id="state-file"></code></p>
+        <p class="hint"><a href="#" data-url="https://github.com/Topher121/AddonForge">Source code and catalogue</a> · <a href="#" data-url="https://ko-fi.com/pocketforgestudios">Support the dev</a> · <a href="#" data-url="https://discord.gg/2qyV5kxT9h">Discord</a> · <a href="#" data-url="mailto:PocketForgeStudios@proton.me">PocketForgeStudios@proton.me</a></p>
+        <p class="hint">Independent project. Not affiliated with CurseForge, Overwolf, Blizzard Entertainment, Wago, WoWInterface or TukUI. World of Warcraft is a trademark of Blizzard Entertainment.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="statusbar"><span id="install-line">Looking for your installation…</span><button class="link" id="footer-open-folder">Open AddOns folder</button></footer>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="detail" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="detail-name">
+  <div class="modal-card detail-card">
+    <button id="detail-close" class="link close" aria-label="Close">&times;</button>
+    <div class="detail-head">
+      <span id="detail-icon" class="ico big"></span>
+      <div class="nm-wrap">
+        <div id="detail-name" class="detail-name"></div>
+        <div id="detail-meta" class="muted"></div>
+      </div>
+    </div>
+    <p id="detail-desc"></p>
+    <div id="detail-body" class="detail-body"></div>
+    <div class="row right">
+      <span id="detail-note" class="muted grow"></span>
+      <button id="detail-open" class="btn">Open its page</button>
+      <button id="detail-install" class="btn primary">Install</button>
+    </div>
+  </div>
+</div>
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-text">
+  <div class="modal-card">
+    <div id="modal-text"></div>
+    <div class="row right">
+      <button id="modal-no" class="btn">Cancel</button>
+      <button id="modal-yes" class="btn primary">Continue</button>
+    </div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

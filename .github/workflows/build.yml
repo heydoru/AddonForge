@@ -1,0 +1,32 @@
+name: Build and test
+
+on:
+  pull_request:
+    paths-ignore:
+      - "catalog/**"
+      - "**.md"
+  push:
+    branches: [main]
+    paths-ignore:
+      - "catalog/**"
+      - "**.md"
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Security check
+        run: node scripts/security-check.mjs
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - name: cargo test
+        working-directory: src-tauri
+        run: cargo test
+      - name: UI checks
+        run: node scripts/test-ui.js && node scripts/test-share.js
